@@ -1,0 +1,24 @@
+# Load Balancer Configuration File
+# Lines starting with # are comments
+# Modify these values to tune the simulation
+
+# Number of initial web servers
+num_servers=10
+
+# Total clock cycles to simulate
+total_cycles=10000
+
+# Queue size thresholds (per server)
+# Add server if queue > max_queue * num_servers
+max_queue=80
+# Remove server if queue < min_queue * num_servers
+min_queue=50
+
+# How often (in cycles) to generate new incoming requests
+req_interval=10
+
+# How many new requests to add each interval
+req_per_interval=5
+
+# Cooldown cycles between server add/remove actions
+cooldown=100
