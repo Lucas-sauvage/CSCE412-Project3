@@ -129,7 +129,7 @@ int main() {
     lb.configure(min_queue, max_queue, req_interval, req_per_interval, cooldown);
 
     // Add some blocked IP ranges (DoS/firewall simulation)
-    lb.blockIPRange("10.0.0");
+    lb.blockIPRange("10.");
     lb.blockIPRange("192.168.99");
     lb.blockIPRange("172.16.0");
 
