@@ -187,7 +187,7 @@ void LoadBalancer::run(int cycles) {
         clock_cycle = c;
 
         // Add new requests at intervals to simulate ongoing traffic
-        if (c > 0 && c % new_req_interval == 0) {
+        if (rand() % new_req_interval == 0) {
             for (int i = 0; i < new_req_per_interval; i++) {
                 Request* req = generateRandomRequest();
                 addRequest(req);
@@ -218,8 +218,13 @@ void LoadBalancer::run(int cycles) {
 
         // Status every 500 cycles
         if (c % 500 == 0) {
-            logEvent("[" + lb_name + "] [CYCLE " + std::to_string(c) + "] STATUS - Servers: " +
-                     std::to_string(servers.size()) + " | Queue: " + std::to_string(request_queue.size()) +
+            int idle = 0;
+            for (auto* s : servers) if (s->isIdle()) idle++;
+            logEvent("[" + lb_name + "] [CYCLE " + std::to_string(c) +
+                     "] STATUS | Servers: " + std::to_string(servers.size()) +
+                     " (busy: " + std::to_string((int)servers.size() - idle) +
+                     ", idle: " + std::to_string(idle) +
+                     ") | Queue: " + std::to_string(request_queue.size()) +
                      " | Processed: " + std::to_string(total_requests_processed) +
                      " | Blocked: " + std::to_string(total_requests_blocked), COLOR_BLUE);
         }

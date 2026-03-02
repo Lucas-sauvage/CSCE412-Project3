@@ -21,8 +21,8 @@
  * - **Dynamic Scaling**: The load balancer adds a server when the queue exceeds
  *   80 × num_servers requests, and removes one when it drops below 50 × num_servers.
  *   A configurable cooldown prevents rapid thrashing.
- * - **Configuration File**: All parameters (server count, cycle count, thresholds,
- *   cooldown) are loaded from config.txt without recompiling.
+ * - **Configuration File**: Advanced parameters (thresholds, cooldown) are loaded
+ *   from config.txt; server count and cycle count are always entered by the user.
  * - **Color-Coded Logging**: All events are logged to both the console (with ANSI
  *   color codes) and loadbalancer.log for analysis.
  *
@@ -41,7 +41,8 @@
  * @file main.cpp
  * @brief Driver program for the Load Balancer simulation.
  *
- * Reads configuration from config.txt (or prompts user), then runs the simulation.
+ * Prompts the user for server count and cycle duration, loads advanced settings
+ * from config.txt if present, then runs the simulation.
  *
  * @author Lucas Sauvage
  * @date 2025
@@ -54,10 +55,8 @@
 #define COLOR_GREEN  "\033[32m"
 
 /**
- * @brief Loads configuration from a file if it exists.
+ * @brief Loads advanced configuration from a file if it exists.
  * @param filename The config file path.
- * @param num_servers Output: number of initial servers.
- * @param total_cycles Output: total simulation cycles.
  * @param min_queue Output: min queue ratio per server.
  * @param max_queue Output: max queue ratio per server.
  * @param req_interval Output: cycles between new request batches.
@@ -65,9 +64,8 @@
  * @param cooldown Output: server adjustment cooldown cycles.
  * @return true if config loaded successfully, false otherwise.
  */
-bool loadConfig(const std::string& filename, int& num_servers, int& total_cycles,
-                int& min_queue, int& max_queue, int& req_interval,
-                int& req_per_interval, int& cooldown) {
+bool loadConfig(const std::string& filename, int& min_queue, int& max_queue,
+                int& req_interval, int& req_per_interval, int& cooldown) {
     std::ifstream f(filename);
     if (!f.is_open()) return false;
 
@@ -78,13 +76,11 @@ bool loadConfig(const std::string& filename, int& num_servers, int& total_cycles
         std::string key;
         int value;
         if (std::getline(ss, key, '=') && (ss >> value)) {
-            if (key == "num_servers")       num_servers = value;
-            else if (key == "total_cycles") total_cycles = value;
-            else if (key == "min_queue")    min_queue = value;
-            else if (key == "max_queue")    max_queue = value;
-            else if (key == "req_interval") req_interval = value;
+            if (key == "min_queue")             min_queue = value;
+            else if (key == "max_queue")        max_queue = value;
+            else if (key == "req_interval")     req_interval = value;
             else if (key == "req_per_interval") req_per_interval = value;
-            else if (key == "cooldown")     cooldown = value;
+            else if (key == "cooldown")         cooldown = value;
         }
     }
     return true;
@@ -104,19 +100,18 @@ int main() {
     int req_per_interval = 5;
     int cooldown         = 100;
 
-    // Try loading config file first
-    bool config_loaded = loadConfig("config.txt", num_servers, total_cycles,
-                                    min_queue, max_queue, req_interval, req_per_interval, cooldown);
+    // Always prompt user for the two required inputs
+    std::cout << COLOR_CYAN << "\n===== Load Balancer Simulation =====" << COLOR_RESET << "\n";
+    std::cout << COLOR_YELLOW << "Enter number of web servers: " << COLOR_RESET;
+    std::cin >> num_servers;
+    std::cout << COLOR_YELLOW << "Enter simulation duration (clock cycles): " << COLOR_RESET;
+    std::cin >> total_cycles;
 
+    // Load advanced settings from config.txt if it exists
+    bool config_loaded = loadConfig("config.txt", min_queue, max_queue,
+                                    req_interval, req_per_interval, cooldown);
     if (config_loaded) {
-        std::cout << COLOR_CYAN << "\n[CONFIG] Loaded settings from config.txt" << COLOR_RESET << "\n";
-    } else {
-        // Interactive setup
-        std::cout << COLOR_CYAN << "\n===== Load Balancer Simulation =====" << COLOR_RESET << "\n";
-        std::cout << COLOR_YELLOW << "Enter number of web servers: " << COLOR_RESET;
-        std::cin >> num_servers;
-        std::cout << COLOR_YELLOW << "Enter simulation duration (clock cycles): " << COLOR_RESET;
-        std::cin >> total_cycles;
+        std::cout << COLOR_CYAN << "[CONFIG] Advanced settings loaded from config.txt" << COLOR_RESET << "\n";
     }
 
     std::cout << COLOR_GREEN << "\n[INIT] Starting with " << num_servers
